@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none';">
+  <title>墨圖</title>
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <main class="viewer-shell">
+    <div class="prose-wrap" id="content" aria-live="polite"></div>
+  </main>
+
+  <section class="zoom-modal" id="zoom-modal" aria-hidden="true">
+    <div class="zoom-topbar">
+      <span class="zoom-title" id="zoom-title">mermaid · 圖表</span>
+      <button class="icon-button" id="zoom-close" type="button" aria-label="關閉">
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+    <div class="zoom-stage" id="zoom-stage">
+      <div class="zoom-canvas" id="zoom-canvas"></div>
+      <div class="zoom-hint" id="zoom-hint">拖曳移動 · 滾輪／雙指縮放</div>
+    </div>
+    <div class="zoom-toolbar">
+      <button id="zoom-out" type="button" aria-label="縮小">−</button>
+      <span class="zoom-pct" id="zoom-pct">100%</span>
+      <button id="zoom-in" type="button" aria-label="放大">＋</button>
+      <button id="zoom-reset" type="button" aria-label="重置">↺</button>
+    </div>
+  </section>
+
+  <script src="lib/markdown-it.min.js"></script>
+  <script src="lib/mermaid.min.js"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>

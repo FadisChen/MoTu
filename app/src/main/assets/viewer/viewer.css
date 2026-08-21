@@ -1,0 +1,208 @@
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --app-bg: #fbfaf6;
+  --app-surface: #ffffff;
+  --app-card: #f5f3ea;
+  --app-ink: #1b2321;
+  --app-muted: #626d66;
+  --app-accent: #12897a;
+  --app-accent-ink: #ffffff;
+  --app-border: #e4e1d6;
+  --app-danger: #b3403a;
+  --content-scale: 1;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; }
+body {
+  background: var(--app-bg);
+  color: var(--app-ink);
+  font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+button { font: inherit; }
+a { color: var(--app-accent); }
+
+.viewer-shell { min-height: 100vh; }
+.prose-wrap {
+  padding: 10px 20px 48px;
+  font-family: "Noto Serif TC", "Noto Serif CJK TC", serif;
+}
+.prose-wrap > * { max-width: 100%; }
+.prose-wrap h1 {
+  font-family: "Noto Sans TC", sans-serif;
+  font-size: calc(23px * var(--content-scale));
+  line-height: 1.35;
+  margin: 8px 0 10px;
+}
+.prose-wrap h2 {
+  font-family: "Noto Sans TC", sans-serif;
+  font-size: calc(17px * var(--content-scale));
+  line-height: 1.4;
+  margin: 25px 0 9px;
+}
+.prose-wrap h3 {
+  font-family: "Noto Sans TC", sans-serif;
+  font-size: calc(15px * var(--content-scale));
+  margin: 20px 0 7px;
+}
+.prose-wrap p, .prose-wrap li {
+  font-size: calc(14px * var(--content-scale));
+  line-height: 1.85;
+}
+.prose-wrap p { margin: 0 0 13px; }
+.prose-wrap ul, .prose-wrap ol { margin: 0 0 16px; padding-left: 1.35em; }
+.prose-wrap li { margin-bottom: 4px; }
+.prose-wrap blockquote {
+  border-left: 3px solid var(--app-accent);
+  background: var(--app-card);
+  border-radius: 0 8px 8px 0;
+  color: var(--app-ink);
+  font-size: calc(13px * var(--content-scale));
+  line-height: 1.7;
+  margin: 0 0 16px;
+  padding: 10px 13px;
+}
+.prose-wrap code {
+  background: var(--app-card);
+  border-radius: 4px;
+  color: var(--app-accent);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: .9em;
+  padding: 1px 4px;
+}
+.prose-wrap pre {
+  background: var(--app-ink);
+  border-radius: 10px;
+  color: var(--app-bg);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: calc(11.5px * var(--content-scale));
+  line-height: 1.7;
+  margin: 0 0 16px;
+  overflow-x: auto;
+  padding: 13px 14px;
+  white-space: pre;
+}
+.prose-wrap pre code { background: none; color: inherit; padding: 0; }
+.table-scroll { border: 1px solid var(--app-border); border-radius: 10px; margin: 0 0 16px; overflow-x: auto; }
+table { border-collapse: collapse; font-family: "Noto Sans TC", sans-serif; font-size: calc(12px * var(--content-scale)); width: 100%; }
+th, td { border-bottom: 1px solid var(--app-border); padding: 8px 11px; text-align: left; white-space: nowrap; }
+th { background: var(--app-card); color: var(--app-muted); font-size: 11px; font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.image-placeholder {
+  background: var(--app-card);
+  border: 1px dashed var(--app-border);
+  border-radius: 6px;
+  color: var(--app-muted);
+  display: inline-block;
+  font-family: "Noto Sans TC", sans-serif;
+  font-size: calc(12px * var(--content-scale));
+  padding: 4px 8px;
+}
+
+.diagram-frame {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  cursor: zoom-in;
+  margin: 0 0 18px;
+  padding: 14px 10px 10px;
+}
+.diagram-frame.zoom-disabled { cursor: default; }
+.diagram-frame:focus-visible, .diagram-frame:hover { border-color: var(--app-accent); outline: none; }
+.diagram-caption {
+  align-items: center;
+  color: var(--app-muted);
+  display: flex;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  justify-content: space-between;
+  padding: 0 4px 8px;
+}
+.zoom-pill {
+  background: var(--app-card);
+  border-radius: 999px;
+  color: var(--app-accent);
+  font-family: "Noto Sans TC", sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 9px;
+}
+.diagram-mount { pointer-events: none; }
+.diagram-mount svg { display: block; height: auto; max-width: 100%; }
+.diagram-error {
+  background: #fff3f1;
+  border: 1px solid #e7b8b0;
+  border-radius: 8px;
+  color: var(--app-danger);
+  font-family: "Noto Sans TC", sans-serif;
+  font-size: calc(12px * var(--content-scale));
+  padding: 10px;
+}
+.diagram-error code { background: transparent; color: inherit; display: block; margin-top: 6px; white-space: pre-wrap; }
+
+.zoom-modal {
+  background: rgba(5, 8, 7, .95);
+  color: #eef3f0;
+  display: none;
+  flex-direction: column;
+  inset: 0;
+  position: fixed;
+  z-index: 20;
+}
+.zoom-modal.is-open { display: flex; }
+.zoom-topbar { align-items: center; display: flex; justify-content: space-between; padding: 16px 14px 8px; }
+.zoom-title { color: #b7c4bf; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; }
+.icon-button {
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: #eef3f0;
+  cursor: pointer;
+  font-size: 28px;
+  height: 38px;
+  line-height: 1;
+  width: 38px;
+}
+.icon-button:hover, .zoom-toolbar button:hover { background: rgba(255,255,255,.14); }
+.zoom-stage { cursor: grab; flex: 1; overflow: hidden; position: relative; touch-action: none; }
+.zoom-stage.is-dragging { cursor: grabbing; }
+.zoom-canvas { left: 50%; position: absolute; top: 50%; transform-origin: 0 0; width: min(88vw, 520px); }
+.zoom-canvas svg { display: block; height: auto; width: 100%; }
+.zoom-hint {
+  background: rgba(255,255,255,.12);
+  border-radius: 999px;
+  bottom: 78px;
+  color: #eef3f0;
+  font-size: 11.5px;
+  left: 50%;
+  padding: 8px 14px;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+  transition: opacity .4s ease;
+  white-space: nowrap;
+}
+.zoom-hint.is-hidden { opacity: 0; }
+.zoom-toolbar { align-items: center; display: flex; gap: 8px; justify-content: center; padding: 10px 0 16px; }
+.zoom-toolbar button {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 50%;
+  color: #eef3f0;
+  cursor: pointer;
+  font-size: 22px;
+  height: 40px;
+  line-height: 1;
+  width: 40px;
+}
+.zoom-pct { color: #b7c4bf; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; text-align: center; width: 48px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .001ms !important; } }

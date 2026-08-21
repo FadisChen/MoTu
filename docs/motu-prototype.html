@@ -1,0 +1,1325 @@
+<title>墨圖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+/>
+
+<style>
+  /* ============ Tokens — outer chrome (the showcase page) ============ */
+  :root {
+    --bg: #f3f4f1;
+    --surface: #ffffff;
+    --surface-2: #e9ebe6;
+    --ink: #161b19;
+    --ink-muted: #5c6660;
+    --accent: #0f8577;
+    --accent-ink: #ffffff;
+    --border: #d8dbd3;
+    --success: #2f9e5b;
+    --warning: #b9791a;
+    --danger: #c23f3f;
+    --shadow: 0 30px 60px -25px rgba(15, 26, 22, 0.35);
+    --grid-line: rgba(15, 26, 22, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #111615;
+      --surface: #181f1d;
+      --surface-2: #1f2825;
+      --ink: #e8ece8;
+      --ink-muted: #8fa098;
+      --accent: #3fd0b6;
+      --accent-ink: #0b1413;
+      --border: #2a332f;
+      --success: #4cc178;
+      --warning: #e0a83e;
+      --danger: #e2635f;
+      --shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.6);
+      --grid-line: rgba(232, 236, 232, 0.06);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #111615;
+    --surface: #181f1d;
+    --surface-2: #1f2825;
+    --ink: #e8ece8;
+    --ink-muted: #8fa098;
+    --accent: #3fd0b6;
+    --accent-ink: #0b1413;
+    --border: #2a332f;
+    --success: #4cc178;
+    --warning: #e0a83e;
+    --danger: #e2635f;
+    --shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.6);
+    --grid-line: rgba(232, 236, 232, 0.06);
+  }
+
+  /* ============ Tokens — the simulated Android app (independent toggle) ============ */
+  .phone {
+    --app-bg: #fbfaf6;
+    --app-surface: #ffffff;
+    --app-card: #f5f3ea;
+    --app-ink: #1b2321;
+    --app-muted: #626d66;
+    --app-accent: #12897a;
+    --app-accent-ink: #ffffff;
+    --app-border: #e4e1d6;
+    --app-danger: #b3403a;
+  }
+  .phone[data-app-theme="dark"] {
+    --app-bg: #12181a;
+    --app-surface: #1b2224;
+    --app-card: #1f2725;
+    --app-ink: #e7ece9;
+    --app-muted: #93a19b;
+    --app-accent: #4fd1b8;
+    --app-accent-ink: #0b1413;
+    --app-border: #2a3330;
+    --app-danger: #e0736c;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  a { color: inherit; }
+  button { font-family: inherit; }
+
+  .mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  /* ============ Page shell ============ */
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+  }
+
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 8px;
+  }
+
+  .brand-row { display: flex; align-items: center; gap: 14px; }
+
+  .brand-mark {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Noto Serif TC", serif;
+    font-weight: 600;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .eyebrow {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 0 0 6px;
+  }
+
+  .brand-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.01em;
+  }
+  .brand-sub {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+
+  .masthead-desc {
+    max-width: 30ch;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+    margin: 0;
+  }
+
+  /* app-theme toggle */
+  .app-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .app-theme-toggle button {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .app-theme-toggle button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .app-theme-toggle button:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .app-theme-toggle svg { width: 13px; height: 13px; }
+
+  .toggle-caption {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin: 6px 2px 0;
+    text-align: right;
+  }
+
+  /* ============ Stage: rail + phone ============ */
+  .stage {
+    display: flex;
+    gap: 40px;
+    margin-top: 36px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 220px;
+    flex-shrink: 0;
+  }
+
+  .rail-label {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 0 0 4px 4px;
+  }
+
+  .rail-btn {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 11px 12px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .rail-btn .idx {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .rail-btn .lbl { font-size: 14px; font-weight: 500; display: block; }
+  .rail-btn .cap { font-size: 11.5px; color: var(--ink-muted); display: block; margin-top: 1px; }
+  .rail-btn:hover { background: var(--surface); border-color: var(--border); }
+  .rail-btn[aria-current="true"] {
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .rail-btn[aria-current="true"] .idx { color: var(--accent); }
+
+  .rail-note {
+    margin-top: 14px;
+    padding: 12px 13px;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+  .rail-note b { color: var(--ink); font-weight: 600; }
+
+  /* ============ Phone frame ============ */
+  .stage-right {
+    flex: 1;
+    min-width: 300px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .device-well {
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 30px 10px 10px;
+    border-radius: 28px;
+    background:
+      linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% 28px,
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 28px 100%,
+      var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  .phone {
+    position: relative;
+    width: min(380px, 100%);
+    height: 792px;
+    max-height: 82vh;
+    background: var(--app-bg);
+    border-radius: 42px;
+    border: 10px solid #0d1211;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: var(--app-ink);
+    font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  }
+  :root[data-theme], :root { }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .phone { border-color: #050807; }
+  }
+  :root[data-theme="dark"] .phone { border-color: #050807; }
+
+  .notch {
+    position: absolute;
+    top: 14px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #0d1211;
+    z-index: 5;
+  }
+
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 22px 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .statusbar .icons { display: flex; align-items: center; gap: 5px; }
+  .statusbar svg { width: 16px; height: 12px; display: block; }
+
+  .app-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px 14px;
+    flex-shrink: 0;
+  }
+  .app-topbar .icon-btn { flex-shrink: 0; }
+  .app-topbar h1 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-topbar .actions { display: flex; gap: 2px; flex-shrink: 0; }
+
+  .icon-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--app-ink);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--app-card); }
+  .icon-btn svg { width: 19px; height: 19px; }
+
+  .app-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -ms-overflow-style: none;
+    scrollbar-width: thin;
+  }
+
+  .gesture-bar {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 8px;
+  }
+  .gesture-bar span {
+    width: 108px; height: 4px;
+    border-radius: 3px;
+    background: var(--app-ink);
+    opacity: 0.28;
+  }
+
+  .screen { display: none; height: 100%; flex-direction: column; }
+  .screen.is-active { display: flex; }
+
+  /* ============ Home screen ============ */
+  .home-header { padding: 4px 20px 18px; flex-shrink: 0; }
+  .home-title { font-size: 25px; font-weight: 700; margin: 0; }
+  .home-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--app-muted); font-family: "JetBrains Mono", monospace; letter-spacing: 0.03em; }
+
+  .file-list { padding: 4px 16px 100px; display: flex; flex-direction: column; gap: 10px; }
+
+  .file-card {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    text-align: left;
+    width: 100%;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 14px;
+    padding: 13px 14px;
+    cursor: pointer;
+    color: inherit;
+  }
+  .file-card:hover { border-color: var(--app-accent); }
+  .file-card .file-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: var(--app-card);
+    color: var(--app-accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .file-card .file-icon svg { width: 19px; height: 19px; }
+  .file-meta { min-width: 0; flex: 1; }
+  .file-name { font-size: 14.5px; font-weight: 600; margin: 0 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-path { font-size: 11px; color: var(--app-muted); font-family: "JetBrains Mono", monospace; margin: 0 0 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-preview { font-size: 12px; color: var(--app-muted); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .file-time { font-size: 10.5px; color: var(--app-muted); flex-shrink: 0; font-family: "JetBrains Mono", monospace; }
+
+  .fab {
+    position: absolute;
+    right: 18px; bottom: 26px;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--app-accent);
+    color: var(--app-accent-ink);
+    border: none;
+    border-radius: 999px;
+    padding: 13px 18px 13px 15px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 24px -8px rgba(0,0,0,0.4);
+  }
+  .fab svg { width: 18px; height: 18px; }
+
+  /* ============ Viewer screen (markdown reading) ============ */
+  .prose-wrap { padding: 4px 20px 90px; font-family: "Noto Serif TC", serif; }
+  .prose-wrap * { max-width: 100%; }
+  .prose-wrap h1 { font-size: calc(21px * var(--content-scale, 1)); font-weight: 700; margin: 8px 0 6px; line-height: 1.35; }
+  .prose-wrap h2 { font-size: calc(16.5px * var(--content-scale, 1)); font-weight: 700; margin: 22px 0 8px; line-height: 1.4; color: var(--app-ink); }
+  .prose-wrap p { font-size: calc(14px * var(--content-scale, 1)); line-height: 1.85; margin: 0 0 12px; color: var(--app-ink); }
+  .prose-wrap ul { margin: 0 0 14px; padding-left: 1.3em; font-size: calc(14px * var(--content-scale, 1)); line-height: 1.8; }
+  .prose-wrap li { margin-bottom: 4px; }
+  .prose-wrap .file-byline { font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--app-muted); margin: 0 0 16px; }
+
+  .blockquote {
+    border-left: 3px solid var(--app-accent);
+    background: var(--app-card);
+    padding: 10px 13px;
+    border-radius: 0 8px 8px 0;
+    font-size: calc(13px * var(--content-scale, 1));
+    line-height: 1.7;
+    margin: 0 0 16px;
+    color: var(--app-ink);
+  }
+
+  .codeblock {
+    background: var(--app-ink);
+    color: var(--app-bg);
+    border-radius: 10px;
+    padding: 13px 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: calc(11.5px * var(--content-scale, 1));
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 0 0 16px;
+    white-space: pre;
+  }
+  .phone[data-app-theme="dark"] .codeblock { background: #0d1211; color: #d7e5e0; }
+
+  .table-scroll { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--app-border); border-radius: 10px; }
+  table.md-table { border-collapse: collapse; width: 100%; font-family: "Noto Sans TC", sans-serif; font-size: calc(12px * var(--content-scale, 1)); }
+  table.md-table th, table.md-table td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--app-border); white-space: nowrap; }
+  table.md-table th { background: var(--app-card); font-weight: 600; color: var(--app-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+  table.md-table tr:last-child td { border-bottom: none; }
+  table.md-table td.mono-cell { font-family: "JetBrains Mono", monospace; color: var(--app-accent); }
+
+  /* diagram-in-flow */
+  .diagram-frame {
+    position: relative;
+    border: 1px solid var(--app-border);
+    background: var(--app-surface);
+    border-radius: 12px;
+    padding: 14px 10px 10px;
+    margin: 0 0 18px;
+    cursor: zoom-in;
+  }
+  .diagram-frame:hover { border-color: var(--app-accent); }
+  .diagram-frame .diagram-caption {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    color: var(--app-muted);
+    padding: 0 4px 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .diagram-frame .zoom-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--app-card);
+    color: var(--app-accent);
+    border-radius: 999px;
+    padding: 4px 9px 4px 7px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .diagram-frame .zoom-pill svg { width: 10px; height: 10px; }
+  .diagram-frame .diagram-svg-holder { pointer-events: none; }
+  .diagram-frame svg.diagram { width: 100%; height: auto; display: block; }
+
+  /* ============ Settings screen ============ */
+  .settings-body { padding: 4px 18px 90px; }
+  .settings-group { margin-bottom: 26px; }
+  .settings-group-title {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--app-muted);
+    margin: 0 0 10px 4px;
+  }
+  .settings-card { background: var(--app-surface); border: 1px solid var(--app-border); border-radius: 14px; overflow: hidden; }
+  .settings-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--app-border);
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row .row-label { font-size: 13.5px; font-weight: 500; }
+  .settings-row .row-sub { font-size: 11px; color: var(--app-muted); margin-top: 2px; }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--app-card);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .segmented button {
+    border: none; background: transparent; color: var(--app-muted);
+    font-size: 11.5px; font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .segmented button[aria-pressed="true"] { background: var(--app-accent); color: var(--app-accent-ink); }
+  .segmented svg { width: 12px; height: 12px; }
+
+  .fontsize-row { display: flex; align-items: center; gap: 10px; }
+  .fontsize-row button {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid var(--app-border);
+    background: var(--app-card);
+    color: var(--app-ink);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px; font-weight: 700;
+    cursor: pointer;
+  }
+  .fontsize-row .fs-val { font-family: "JetBrains Mono", monospace; font-size: 12px; width: 34px; text-align: center; color: var(--app-muted); }
+
+  .about-block { padding: 16px 4px 4px; text-align: center; }
+  .about-block .brand-mark { margin: 0 auto 10px; }
+  .about-block .about-name { font-size: 14px; font-weight: 700; margin: 0; }
+  .about-block .about-ver { font-size: 11px; color: var(--app-muted); margin: 3px 0 0; font-family: "JetBrains Mono", monospace; }
+
+  /* ============ Error / empty screen ============ */
+  .state-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 30px 32px 90px;
+    gap: 16px;
+  }
+  .state-icon {
+    width: 68px; height: 68px;
+    border-radius: 20px;
+    background: var(--app-card);
+    color: var(--app-danger);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .state-icon svg { width: 32px; height: 32px; }
+  .state-title { font-size: 16.5px; font-weight: 700; margin: 0; }
+  .state-desc { font-size: 13px; line-height: 1.7; color: var(--app-muted); margin: 0; max-width: 26ch; }
+  .state-path { font-family: "JetBrains Mono", monospace; font-size: 11px; background: var(--app-card); color: var(--app-muted); padding: 6px 10px; border-radius: 8px; }
+  .state-actions { display: flex; gap: 10px; margin-top: 6px; }
+  .btn-primary {
+    background: var(--app-accent); color: var(--app-accent-ink);
+    border: none; border-radius: 999px; padding: 11px 20px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn-ghost {
+    background: transparent; color: var(--app-ink);
+    border: 1px solid var(--app-border); border-radius: 999px; padding: 11px 18px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+
+  /* ============ Zoom modal ============ */
+  .zoom-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 8, 7, 0.94);
+    display: none;
+    flex-direction: column;
+    z-index: 20;
+    color: #eef3f0;
+  }
+  .zoom-modal.is-open { display: flex; }
+  .zoom-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 14px 8px;
+    flex-shrink: 0;
+  }
+  .zoom-topbar .zoom-title { font-size: 12.5px; font-weight: 600; font-family: "JetBrains Mono", monospace; color: #b7c4bf; }
+  .zoom-topbar .icon-btn { color: #eef3f0; }
+  .zoom-topbar .icon-btn:hover { background: rgba(255,255,255,0.1); }
+
+  .zoom-stage {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    cursor: grab;
+  }
+  .zoom-stage.is-dragging { cursor: grabbing; }
+  .zoom-canvas {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform-origin: 0 0;
+    width: 320px;
+  }
+  .zoom-canvas svg { width: 100%; height: auto; display: block; }
+
+  .zoom-hint {
+    position: absolute;
+    left: 50%; bottom: 78px; transform: translateX(-50%);
+    background: rgba(255,255,255,0.12);
+    color: #eef3f0;
+    font-size: 11.5px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .zoom-hint.is-hidden { opacity: 0; }
+
+  .zoom-toolbar {
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 0 16px;
+  }
+  .zoom-toolbar button {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.06);
+    color: #eef3f0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .zoom-toolbar button:hover { background: rgba(255,255,255,0.16); }
+  .zoom-toolbar button svg { width: 17px; height: 17px; }
+  .zoom-toolbar .zoom-pct { font-family: "JetBrains Mono", monospace; font-size: 11.5px; width: 48px; text-align: center; color: #b7c4bf; font-variant-numeric: tabular-nums; }
+
+  /* diagram svg shared styling */
+  svg.diagram .node-rect { fill: var(--app-surface); stroke: var(--app-ink); stroke-width: 1.3; }
+  svg.diagram .node-rect.hi { fill: var(--app-accent); stroke: var(--app-accent); }
+  svg.diagram .node-text { font-family: "Noto Sans TC", sans-serif; font-size: 9.5px; fill: var(--app-ink); }
+  svg.diagram .node-text.hi { fill: var(--app-accent-ink); }
+  svg.diagram .edge { stroke: var(--app-accent); stroke-width: 1.3; fill: none; }
+  svg.diagram .edge-label { font-family: "JetBrains Mono", monospace; font-size: 7.5px; fill: var(--app-muted); }
+  svg.diagram .lifeline { stroke: var(--app-border); stroke-width: 1.3; stroke-dasharray: 3 3; }
+  svg.diagram .actor-rect { fill: var(--app-card); stroke: var(--app-ink); stroke-width: 1.2; }
+  svg.diagram .msg-arrow { stroke: var(--app-accent); stroke-width: 1.3; fill: none; }
+  svg.diagram .msg-arrow.dashed { stroke-dasharray: 4 3; }
+  svg.diagram .msg-label { font-family: "Noto Sans TC", sans-serif; font-size: 8.5px; fill: var(--app-ink); }
+
+  footer.page-footer {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: var(--ink-muted);
+    font-family: "JetBrains Mono", monospace;
+  }
+  footer.page-footer b { color: var(--ink); font-family: "Noto Sans TC", sans-serif; font-weight: 600; }
+
+  @media (max-width: 720px) {
+    .stage { flex-direction: column; align-items: stretch; }
+    .rail { width: 100%; flex-direction: row; flex-wrap: wrap; }
+    .rail-btn { flex: 1 1 150px; }
+    .rail-note { display: none; }
+  }
+</style>
+
+<div class="page">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">Android App Prototype · 高保真原型</p>
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">墨</div>
+        <div>
+          <h1 class="brand-title">墨圖</h1>
+          <p class="brand-sub">MoTu — Markdown 與 Mermaid 圖表閱讀器</p>
+        </div>
+      </div>
+    </div>
+    <p class="masthead-desc">開啟任一 <span class="mono">.md</span> 檔案，墨圖會將 Markdown 與其中的 Mermaid 圖表一併轉成排版好的 HTML；圖表可點擊放大，用拖曳與縮放檢視細節。</p>
+    <div>
+      <div class="app-theme-toggle" role="group" aria-label="預覽 App 主題">
+        <button type="button" id="app-theme-light" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>
+          淺色
+        </button>
+        <button type="button" id="app-theme-dark" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.3A8.3 8.3 0 1 1 9.7 4a6.6 6.6 0 0 0 10.3 10.3z"/></svg>
+          深色
+        </button>
+      </div>
+      <p class="toggle-caption">切換手機畫面中「墨圖」App 本身的主題</p>
+    </div>
+  </header>
+
+  <div class="stage">
+    <nav class="rail" aria-label="頁面切換">
+      <p class="rail-label">畫面 · Screens</p>
+      <button class="rail-btn" data-goto="home" aria-current="true">
+        <span class="idx">01</span>
+        <span><span class="lbl">首頁</span><span class="cap">最近檔案 · 開啟入口</span></span>
+      </button>
+      <button class="rail-btn" data-goto="viewer">
+        <span class="idx">02</span>
+        <span><span class="lbl">文件檢視</span><span class="cap">Markdown → HTML</span></span>
+      </button>
+      <button class="rail-btn" data-goto="zoom">
+        <span class="idx">03</span>
+        <span><span class="lbl">圖表放大</span><span class="cap">拖曳 · 縮放彈窗</span></span>
+      </button>
+      <button class="rail-btn" data-goto="settings">
+        <span class="idx">04</span>
+        <span><span class="lbl">設定</span><span class="cap">主題 · 字級</span></span>
+      </button>
+      <button class="rail-btn" data-goto="error">
+        <span class="idx">05</span>
+        <span><span class="lbl">錯誤狀態</span><span class="cap">開啟檔案失敗</span></span>
+      </button>
+      <div class="rail-note">
+        <b>怎麼玩：</b>點左側切換畫面；在「文件檢視」內點任一張圖表即可看到放大彈窗的真實互動（可拖曳、滾輪／雙指縮放）。
+      </div>
+    </nav>
+
+    <div class="stage-right">
+      <div class="device-well">
+        <div class="phone" id="phone" data-app-theme="light">
+          <div class="notch" aria-hidden="true"></div>
+
+          <div class="statusbar">
+            <span>9:41</span>
+            <span class="icons" aria-hidden="true">
+              <svg viewBox="0 0 16 12"><path d="M1 9h1.6v2H1zM4.2 7h1.6v4H4.2zM7.4 4.5H9v6.5H7.4zM10.6 2h1.6v9h-1.6z" fill="currentColor"/></svg>
+              <svg viewBox="0 0 16 12"><rect x="0.5" y="2" width="12.5" height="8" rx="2" stroke="currentColor" fill="none"/><rect x="13.6" y="4.3" width="1.6" height="3.4" rx="0.8" fill="currentColor"/><rect x="2" y="3.5" width="9.5" height="5" rx="1" fill="currentColor"/></svg>
+            </span>
+          </div>
+
+          <!-- ===== Screen 01 — Home ===== -->
+          <section class="screen is-active" data-screen="home" style="position:relative;">
+            <div class="home-header">
+              <h2 class="home-title">墨圖</h2>
+              <p class="home-sub">RECENT · 最近開啟</p>
+            </div>
+            <div class="app-body">
+              <div class="file-list">
+                <button class="file-card" data-open-file="1">
+                  <span class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg></span>
+                  <span class="file-meta">
+                    <span class="file-name">系統架構設計文件.md</span>
+                    <span class="file-path">/storage/文件/專案/墨圖</span>
+                    <span class="file-preview">本文件說明墨圖 App 的整體系統架構、使用者登入流程，以及 Markdown 與 Mermaid 的轉換管線設計⋯</span>
+                  </span>
+                  <span class="file-time">2 小時前</span>
+                </button>
+
+                <button class="file-card" data-open-file="2">
+                  <span class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg></span>
+                  <span class="file-meta">
+                    <span class="file-name">Q3 產品路線圖.md</span>
+                    <span class="file-path">/storage/下載/planning</span>
+                    <span class="file-preview">涵蓋下一季度的功能排程、里程碑與跨team協作時間表，含甘特圖示意⋯</span>
+                  </span>
+                  <span class="file-time">昨天</span>
+                </button>
+
+                <button class="file-card" data-open-file="3">
+                  <span class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg></span>
+                  <span class="file-meta">
+                    <span class="file-name">API 串接筆記.md</span>
+                    <span class="file-path">/storage/文件/工程筆記</span>
+                    <span class="file-preview">記錄第三方金流 API 的驗證流程、錯誤代碼對照表與重試策略⋯</span>
+                  </span>
+                  <span class="file-time">3 天前</span>
+                </button>
+
+                <button class="file-card" data-open-file="4">
+                  <span class="file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg></span>
+                  <span class="file-meta">
+                    <span class="file-name">週會記錄_0812.md</span>
+                    <span class="file-path">/storage/文件/會議紀錄</span>
+                    <span class="file-preview">討論事項、待辦分派與下次會議時間，含負責人清單表格⋯</span>
+                  </span>
+                  <span class="file-time">上週</span>
+                </button>
+              </div>
+            </div>
+            <button class="fab" type="button" data-open-file="1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              開啟檔案
+            </button>
+          </section>
+
+          <!-- ===== Screen 02 — Viewer ===== -->
+          <section class="screen" data-screen="viewer" style="position:relative;">
+            <div class="app-topbar">
+              <button class="icon-btn" data-goto="home" aria-label="返回">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+              </button>
+              <h1>系統架構設計文件.md</h1>
+              <span class="actions">
+                <button class="icon-btn" aria-label="重新整理">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M5.5 15a7 7 0 0012.4 2.5M18.5 9A7 7 0 006.1 6.5"/></svg>
+                </button>
+                <button class="icon-btn" aria-label="更多">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></svg>
+                </button>
+              </span>
+            </div>
+
+            <div class="app-body">
+              <div class="prose-wrap">
+                <p class="file-byline">MARKDOWN → HTML · 更新於 2026-08-21 09:12</p>
+                <h1>系統架構設計文件</h1>
+                <p>本文件說明「墨圖」的整體系統架構、檔案開啟流程，以及 Markdown 與 Mermaid 圖表的轉換管線設計，供工程與設計團隊共同參考。</p>
+
+                <h2>系統概觀</h2>
+                <p>App 收到檔案關聯的 Intent 後，會依序完成解析、轉換與渲染三個階段，最終交由內嵌的 WebView 呈現排版後的 HTML 內容，圖表則以向量格式渲染以維持縮放後的清晰度。</p>
+
+                <div class="diagram-frame" data-diagram="arch" tabindex="0" role="button" aria-label="放大檢視系統架構圖">
+                  <div class="diagram-caption">
+                    <span>flowchart · 系統架構</span>
+                    <span class="zoom-pill">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21M8 10.5h5M10.5 8v5"/></svg>
+                      放大
+                    </span>
+                  </div>
+                  <div class="diagram-svg-holder" data-diagram-mount="arch"></div>
+                </div>
+
+                <h2>使用者開啟檔案流程</h2>
+                <p>當使用者從檔案總管或其他 App 分享 <span class="mono">.md</span> 檔案時，系統會透過 Intent 將檔案位置傳給墨圖，並依下列時序完成內容渲染：</p>
+
+                <div class="diagram-frame" data-diagram="seq" tabindex="0" role="button" aria-label="放大檢視循序圖">
+                  <div class="diagram-caption">
+                    <span>sequence · 開啟檔案</span>
+                    <span class="zoom-pill">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21M8 10.5h5M10.5 8v5"/></svg>
+                      放大
+                    </span>
+                  </div>
+                  <div class="diagram-svg-holder" data-diagram-mount="seq"></div>
+                </div>
+
+                <h2>資料表設計</h2>
+                <p>最近檔案清單會快取於本機資料庫，欄位定義如下：</p>
+                <div class="table-scroll">
+                  <table class="md-table">
+                    <thead><tr><th>欄位</th><th>型別</th><th>說明</th></tr></thead>
+                    <tbody>
+                      <tr><td class="mono-cell">uri</td><td>TEXT</td><td>檔案位置</td></tr>
+                      <tr><td class="mono-cell">title</td><td>TEXT</td><td>檔名／標題</td></tr>
+                      <tr><td class="mono-cell">last_opened</td><td>INTEGER</td><td>最後開啟時間戳記</td></tr>
+                      <tr><td class="mono-cell">preview</td><td>TEXT</td><td>內文預覽片段</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <p>快取寫入使用以下語法：</p>
+                <pre class="codeblock">INSERT INTO recent_files (uri, title, last_opened, preview)
+VALUES (?, ?, strftime('%s','now'), ?)
+ON CONFLICT(uri) DO UPDATE SET last_opened = excluded.last_opened;</pre>
+
+                <div class="blockquote">
+                  <b>備註：</b>Mermaid 圖表以原生 SVG 渲染，放大彈窗不會改變原始比例，僅調整可視範圍與縮放層級。
+                </div>
+
+                <p>後續規劃：</p>
+                <ul>
+                  <li>支援本機圖片相對路徑解析</li>
+                  <li>圖表放大彈窗加入「複製為圖片」功能</li>
+                  <li>離線快取最近 20 份檔案的渲染結果</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Zoom modal lives inside the viewer screen so it can overlay the phone viewport -->
+            <div class="zoom-modal" id="zoom-modal">
+              <div class="zoom-topbar">
+                <span class="zoom-title" id="zoom-title">flowchart · 系統架構</span>
+                <button class="icon-btn" id="zoom-close" aria-label="關閉">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              </div>
+              <div class="zoom-stage" id="zoom-stage">
+                <div class="zoom-canvas" id="zoom-canvas"></div>
+                <div class="zoom-hint" id="zoom-hint">拖曳移動 · 滾輪／雙指縮放</div>
+              </div>
+              <div class="zoom-toolbar">
+                <button id="zoom-out" aria-label="縮小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+                <span class="zoom-pct" id="zoom-pct">100%</span>
+                <button id="zoom-in" aria-label="放大"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+                <button id="zoom-reset" aria-label="重置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6M4.5 10A7.5 7.5 0 1112 19.5"/></svg></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== Screen 04 — Settings ===== -->
+          <section class="screen" data-screen="settings">
+            <div class="app-topbar">
+              <button class="icon-btn" data-goto="home" aria-label="返回">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+              </button>
+              <h1>設定</h1>
+            </div>
+            <div class="app-body">
+              <div class="settings-body">
+                <div class="settings-group">
+                  <p class="settings-group-title">外觀</p>
+                  <div class="settings-card">
+                    <div class="settings-row">
+                      <span>
+                        <span class="row-label">主題</span><br />
+                        <span class="row-sub">影響閱讀畫面與圖表配色</span>
+                      </span>
+                      <div class="segmented" role="group" aria-label="主題">
+                        <button type="button" data-set-app-theme="light" aria-pressed="true">淺色</button>
+                        <button type="button" data-set-app-theme="dark" aria-pressed="false">深色</button>
+                      </div>
+                    </div>
+                    <div class="settings-row">
+                      <span class="row-label">內文字級</span>
+                      <div class="fontsize-row">
+                        <button type="button" id="fs-minus" aria-label="縮小字級">A-</button>
+                        <span class="fs-val" id="fs-val">100%</span>
+                        <button type="button" id="fs-plus" aria-label="放大字級">A+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <p class="settings-group-title">圖表</p>
+                  <div class="settings-card">
+                    <div class="settings-row">
+                      <span>
+                        <span class="row-label">點擊圖表放大</span><br />
+                        <span class="row-sub">開啟可拖曳縮放的全螢幕檢視</span>
+                      </span>
+                      <div class="segmented" role="group" aria-label="開關">
+                        <button type="button" aria-pressed="true">開啟</button>
+                        <button type="button" aria-pressed="false">關閉</button>
+                      </div>
+                    </div>
+                    <div class="settings-row">
+                      <span class="row-label">程式碼區塊主題</span>
+                      <span class="row-sub mono">Ink Mono</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <p class="settings-group-title">關於</p>
+                  <div class="settings-card">
+                    <div class="about-block">
+                      <div class="brand-mark" aria-hidden="true">墨</div>
+                      <p class="about-name">墨圖 MoTu</p>
+                      <p class="about-ver">版本 0.1.0 (prototype)</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== Screen 05 — Error / empty ===== -->
+          <section class="screen" data-screen="error">
+            <div class="app-topbar">
+              <button class="icon-btn" data-goto="home" aria-label="返回">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+              </button>
+              <h1>開啟檔案</h1>
+            </div>
+            <div class="state-screen">
+              <div class="state-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9.5 12.5l5 5M14.5 12.5l-5 5"/></svg>
+              </div>
+              <p class="state-title">無法開啟這個檔案</p>
+              <p class="state-desc">檔案可能已被移動、刪除，或編碼格式不受支援。請確認檔案仍存在後再試一次。</p>
+              <span class="state-path mono">會議紀錄_舊版.md</span>
+              <div class="state-actions">
+                <button class="btn-ghost" type="button" data-goto="home">返回首頁</button>
+                <button class="btn-primary" type="button" data-goto="home">重新選擇檔案</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="gesture-bar"><span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="page-footer">
+    <b>下一階段（原型確認後）：</b>Kotlin 原生 App，WebView 承載 Markdown → HTML 轉換與內建 mermaid.js 渲染；<span class="mono">AndroidManifest</span> 設定 <span class="mono">ACTION_VIEW</span> + <span class="mono">.md</span> 的 intent-filter 做檔案關聯；放大彈窗改用支援 pinch-zoom 的 WebView / Dialog 呈現。
+  </footer>
+</div>
+
+<!-- ============ Diagram source templates (reused by inline preview + zoom modal) ============ -->
+<template id="tpl-diagram-arch">
+  <svg class="diagram" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="var(--app-accent)"/>
+      </marker>
+    </defs>
+    <rect class="node-rect" x="110" y="8" width="100" height="30" rx="8"/>
+    <text class="node-text" x="160" y="27" text-anchor="middle">使用者</text>
+
+    <path class="edge" d="M160 38 V60" marker-end="url(#arrow-a)"/>
+
+    <rect class="node-rect hi" x="95" y="62" width="130" height="30" rx="8"/>
+    <text class="node-text hi" x="160" y="81" text-anchor="middle">墨圖 App (Android)</text>
+
+    <path class="edge" d="M160 92 V114" marker-end="url(#arrow-a)"/>
+
+    <rect class="node-rect" x="90" y="116" width="140" height="30" rx="8"/>
+    <text class="node-text" x="160" y="135" text-anchor="middle">Markdown 解析器</text>
+
+    <path class="edge" d="M140 146 C140 165, 75 165, 75 184" marker-end="url(#arrow-a)"/>
+    <path class="edge" d="M180 146 C180 165, 245 165, 245 184" marker-end="url(#arrow-a)"/>
+
+    <rect class="node-rect" x="10" y="186" width="130" height="34" rx="8"/>
+    <text class="node-text" x="75" y="203" text-anchor="middle">HTML 轉換器</text>
+    <text class="node-text" x="75" y="215" text-anchor="middle" opacity="0.7">CommonMark</text>
+
+    <rect class="node-rect" x="180" y="186" width="130" height="34" rx="8"/>
+    <text class="node-text" x="245" y="203" text-anchor="middle">Mermaid 渲染引擎</text>
+    <text class="node-text" x="245" y="215" text-anchor="middle" opacity="0.7">mermaid.js</text>
+
+    <path class="edge" d="M75 220 C75 240, 140 240, 140 258" marker-end="url(#arrow-a)"/>
+    <path class="edge" d="M245 220 C245 240, 180 240, 180 258" marker-end="url(#arrow-a)"/>
+
+    <rect class="node-rect hi" x="95" y="260" width="130" height="32" rx="8"/>
+    <text class="node-text hi" x="160" y="280" text-anchor="middle">WebView 顯示層</text>
+  </svg>
+</template>
+
+<template id="tpl-diagram-seq">
+  <svg class="diagram" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" fill="var(--app-accent)"/>
+      </marker>
+    </defs>
+
+    <rect class="actor-rect" x="4" y="6" width="66" height="26" rx="6"/>
+    <text class="node-text" x="37" y="23" text-anchor="middle">使用者</text>
+    <line class="lifeline" x1="37" y1="32" x2="37" y2="300"/>
+
+    <rect class="actor-rect" x="90" y="6" width="66" height="26" rx="6"/>
+    <text class="node-text" x="123" y="23" text-anchor="middle">檔案總管</text>
+    <line class="lifeline" x1="123" y1="32" x2="123" y2="300"/>
+
+    <rect class="actor-rect" x="176" y="6" width="66" height="26" rx="6"/>
+    <text class="node-text" x="209" y="23" text-anchor="middle">墨圖 App</text>
+    <line class="lifeline" x1="209" y1="32" x2="209" y2="300"/>
+
+    <rect class="actor-rect" x="256" y="6" width="60" height="26" rx="6"/>
+    <text class="node-text" x="286" y="23" text-anchor="middle" style="font-size:8.5px">解析引擎</text>
+    <line class="lifeline" x1="286" y1="32" x2="286" y2="300"/>
+
+    <path class="msg-arrow" d="M37 66 H123" marker-end="url(#arrow-b)"/>
+    <text class="msg-label" x="80" y="60" text-anchor="middle">選擇 .md 並分享</text>
+
+    <path class="msg-arrow" d="M123 108 H209" marker-end="url(#arrow-b)"/>
+    <text class="msg-label" x="166" y="102" text-anchor="middle">ACTION_VIEW Intent</text>
+
+    <path class="msg-arrow" d="M209 150 H286" marker-end="url(#arrow-b)"/>
+    <text class="msg-label" x="247" y="144" text-anchor="middle">讀取並解析內容</text>
+
+    <path class="msg-arrow dashed" d="M286 192 H209" marker-end="url(#arrow-b)"/>
+    <text class="msg-label" x="247" y="186" text-anchor="middle">回傳 HTML + 圖表</text>
+
+    <rect class="node-rect hi" x="184" y="216" width="50" height="24" rx="6"/>
+    <text class="node-text hi" x="209" y="232" text-anchor="middle" style="font-size:8px">渲染畫面</text>
+
+    <path class="msg-arrow" d="M209 258 C230 258, 230 240, 219 240" marker-end="url(#arrow-b)"/>
+  </svg>
+</template>
+
+<script>
+  (function () {
+    "use strict";
+
+    // ---------- mount diagram templates into inline preview holders ----------
+    var archSrc = document.getElementById("tpl-diagram-arch").innerHTML;
+    var seqSrc = document.getElementById("tpl-diagram-seq").innerHTML;
+    var diagramSources = { arch: archSrc, seq: seqSrc };
+
+    document.querySelectorAll("[data-diagram-mount]").forEach(function (el) {
+      el.innerHTML = diagramSources[el.getAttribute("data-diagram-mount")];
+    });
+
+    // ---------- screen switching ----------
+    var screens = document.querySelectorAll(".screen");
+    var railBtns = document.querySelectorAll(".rail-btn[data-goto]");
+    var gotoBtns = document.querySelectorAll("[data-goto]");
+
+    function showScreen(name) {
+      screens.forEach(function (s) {
+        s.classList.toggle("is-active", s.getAttribute("data-screen") === name);
+      });
+      railBtns.forEach(function (b) {
+        b.setAttribute("aria-current", b.getAttribute("data-goto") === name ? "true" : "false");
+      });
+      var body = document.getElementById("phone").querySelector(".screen.is-active .app-body");
+      if (body) body.scrollTop = 0;
+    }
+
+    gotoBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        showScreen(btn.getAttribute("data-goto"));
+      });
+    });
+
+    document.querySelectorAll("[data-open-file]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        showScreen("viewer");
+      });
+    });
+
+    // rail "圖表放大" tab: jump to viewer then open the zoom modal on the arch diagram
+    document.querySelector('.rail-btn[data-goto="zoom"]').addEventListener("click", function () {
+      showScreen("viewer");
+      openZoom("arch");
+    });
+
+    // ---------- app-level theme toggle (independent of the outer page theme) ----------
+    var phoneEl = document.getElementById("phone");
+    var themeLightBtn = document.getElementById("app-theme-light");
+    var themeDarkBtn = document.getElementById("app-theme-dark");
+    var settingsThemeBtns = document.querySelectorAll("[data-set-app-theme]");
+
+    function setAppTheme(mode) {
+      phoneEl.setAttribute("data-app-theme", mode);
+      themeLightBtn.setAttribute("aria-pressed", String(mode === "light"));
+      themeDarkBtn.setAttribute("aria-pressed", String(mode === "dark"));
+      settingsThemeBtns.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-set-app-theme") === mode));
+      });
+    }
+    themeLightBtn.addEventListener("click", function () { setAppTheme("light"); });
+    themeDarkBtn.addEventListener("click", function () { setAppTheme("dark"); });
+    settingsThemeBtns.forEach(function (b) {
+      b.addEventListener("click", function () { setAppTheme(b.getAttribute("data-set-app-theme")); });
+    });
+
+    // ---------- font-size control (Settings) ----------
+    var fsVal = document.getElementById("fs-val");
+    var fsSteps = [85, 100, 115, 130];
+    var fsIndex = 1;
+    function applyFs() {
+      var pct = fsSteps[fsIndex];
+      fsVal.textContent = pct + "%";
+      document.documentElement.style.setProperty("--content-scale", String(pct / 100));
+      phoneEl.style.setProperty("--content-scale", String(pct / 100));
+    }
+    document.getElementById("fs-minus").addEventListener("click", function () {
+      fsIndex = Math.max(0, fsIndex - 1);
+      applyFs();
+    });
+    document.getElementById("fs-plus").addEventListener("click", function () {
+      fsIndex = Math.min(fsSteps.length - 1, fsIndex + 1);
+      applyFs();
+    });
+    applyFs();
+
+    // ---------- zoom modal: open/close + pan + zoom ----------
+    var modal = document.getElementById("zoom-modal");
+    var stage = document.getElementById("zoom-stage");
+    var canvas = document.getElementById("zoom-canvas");
+    var hint = document.getElementById("zoom-hint");
+    var zoomTitle = document.getElementById("zoom-title");
+    var zoomPct = document.getElementById("zoom-pct");
+    var diagramLabels = { arch: "flowchart · 系統架構", seq: "sequence · 開啟檔案" };
+
+    var scale = 1, panX = 0, panY = 0;
+    var MIN_SCALE = 1, MAX_SCALE = 4;
+
+    function applyTransform() {
+      canvas.style.transform = "translate(-50%, -50%) translate(" + panX + "px," + panY + "px) scale(" + scale + ")";
+      zoomPct.textContent = Math.round(scale * 100) + "%";
+    }
+
+    function resetView() { scale = 1; panX = 0; panY = 0; applyTransform(); }
+
+    function openZoom(key) {
+      canvas.innerHTML = diagramSources[key];
+      zoomTitle.textContent = diagramLabels[key] || "";
+      resetView();
+      hint.classList.remove("is-hidden");
+      modal.classList.add("is-open");
+    }
+    function closeZoom() { modal.classList.remove("is-open"); }
+
+    document.querySelectorAll(".diagram-frame").forEach(function (frame) {
+      frame.addEventListener("click", function () { openZoom(frame.getAttribute("data-diagram")); });
+      frame.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openZoom(frame.getAttribute("data-diagram")); }
+      });
+    });
+
+    document.getElementById("zoom-close").addEventListener("click", closeZoom);
+    document.getElementById("zoom-in").addEventListener("click", function () {
+      scale = Math.min(MAX_SCALE, +(scale + 0.4).toFixed(2)); applyTransform(); hideHint();
+    });
+    document.getElementById("zoom-out").addEventListener("click", function () {
+      scale = Math.max(MIN_SCALE, +(scale - 0.4).toFixed(2)); applyTransform(); hideHint();
+    });
+    document.getElementById("zoom-reset").addEventListener("click", function () { resetView(); });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal.classList.contains("is-open")) closeZoom();
+    });
+
+    function hideHint() { hint.classList.add("is-hidden"); }
+
+    // drag to pan (mouse + single touch)
+    var dragging = false, lastX = 0, lastY = 0;
+    stage.addEventListener("pointerdown", function (e) {
+      dragging = true;
+      lastX = e.clientX; lastY = e.clientY;
+      stage.classList.add("is-dragging");
+      stage.setPointerCapture(e.pointerId);
+      hideHint();
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      panX += (e.clientX - lastX);
+      panY += (e.clientY - lastY);
+      lastX = e.clientX; lastY = e.clientY;
+      applyTransform();
+    });
+    function endDrag(e) {
+      dragging = false;
+      stage.classList.remove("is-dragging");
+    }
+    stage.addEventListener("pointerup", endDrag);
+    stage.addEventListener("pointercancel", endDrag);
+    stage.addEventListener("pointerleave", endDrag);
+
+    // wheel to zoom (desktop demo of pinch)
+    stage.addEventListener(
+      "wheel",
+      function (e) {
+        e.preventDefault();
+        var delta = e.deltaY > 0 ? -0.15 : 0.15;
+        scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, +(scale + delta).toFixed(2)));
+        applyTransform();
+        hideHint();
+      },
+      { passive: false }
+    );
+
+    // two-finger pinch to zoom (real touch devices)
+    var pinch = null;
+    stage.addEventListener("touchstart", function (e) {
+      if (e.touches.length === 2) {
+        pinch = { dist: touchDist(e.touches), scale: scale };
+        hideHint();
+      }
+    }, { passive: true });
+    stage.addEventListener("touchmove", function (e) {
+      if (e.touches.length === 2 && pinch) {
+        e.preventDefault();
+        var d = touchDist(e.touches);
+        scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, +(pinch.scale * (d / pinch.dist)).toFixed(2)));
+        applyTransform();
+      }
+    }, { passive: false });
+    stage.addEventListener("touchend", function (e) {
+      if (e.touches.length < 2) pinch = null;
+    });
+    function touchDist(touches) {
+      var dx = touches[0].clientX - touches[1].clientX;
+      var dy = touches[0].clientY - touches[1].clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+  })();
+</script>
