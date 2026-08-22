@@ -1,9 +1,13 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(
+    androidx.compose.foundation.ExperimentalFoundationApi::class,
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+)
 
 package tw.motu.app.ui.home
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,6 +59,7 @@ fun HomeScreen(
     isOpening: Boolean,
     onOpenFile: () -> Unit,
     onOpenRecent: (RecentFileEntity) -> Unit,
+    onRemoveRecent: (RecentFileEntity) -> Unit,
     onSettings: () -> Unit,
 ) {
     Scaffold(
@@ -114,7 +119,11 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     items(recentFiles, key = { it.uri }) { file ->
-                        RecentFileCard(file = file, onClick = { onOpenRecent(file) })
+                        RecentFileCard(
+                            file = file,
+                            onClick = { onOpenRecent(file) },
+                            onLongClick = { onRemoveRecent(file) },
+                        )
                     }
                 }
             }
@@ -171,11 +180,19 @@ private fun EmptyRecentState(onOpenFile: () -> Unit) {
 }
 
 @Composable
-private fun RecentFileCard(file: RecentFileEntity, onClick: () -> Unit) {
+private fun RecentFileCard(
+    file: RecentFileEntity,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClickLabel = "從最近開啟移除",
+                onLongClick = onLongClick,
+            ),
         colors = CardDefaults.cardColors(containerColor = MoTuSurface),
         border = BorderStroke(1.dp, MoTuBorder),
         shape = MaterialTheme.shapes.large,

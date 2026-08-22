@@ -66,6 +66,7 @@ fun MoTuNavHost(
                 isOpening = isOpening,
                 onOpenFile = openPicker,
                 onOpenRecent = viewModel::openRecent,
+                onRemoveRecent = viewModel::removeRecent,
                 onSettings = { navController.navigate(Routes.SETTINGS) },
             )
         }

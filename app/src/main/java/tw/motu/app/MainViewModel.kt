@@ -116,6 +116,10 @@ class MainViewModel(
         )
     }
 
+    fun removeRecent(file: RecentFileEntity) {
+        viewModelScope.launch { fileRepository.delete(file.uri) }
+    }
+
     fun refresh() {
         val uri = _document.value?.uri ?: savedStateHandle.get<String>(KEY_URI)?.let(Uri::parse)
             ?: return

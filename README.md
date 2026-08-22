@@ -23,14 +23,14 @@
 
 ## Icon
 
-目前 App 已有 launcher icon，不需要另外生成 bitmap。Manifest 使用 adaptive icon：
+目前 App 使用與設定頁「關於」一致的「墨」字 launcher icon，不需要另外生成 bitmap。Manifest 使用 adaptive icon：
 
 - `app/src/main/res/mipmap-anydpi/ic_launcher.xml`
 - `app/src/main/res/mipmap-anydpi/ic_launcher_round.xml`
 - `app/src/main/res/drawable/ic_launcher_background.xml`
 - `app/src/main/res/drawable/ic_launcher_foreground.xml`
 
-現有圖示是青綠底搭配白色文件意象的原生 Vector Drawable，適合直接隨 adaptive icon 在不同 Android launcher 顯示。若日後需要照片、插畫或其他 raster 品牌素材，可以再使用 imagegen；目前不以生成 bitmap 取代既有 vector icon。
+圖示是墨綠底搭配白色「墨」字的原生 Vector Drawable，適合直接隨 adaptive icon 在不同 Android launcher 顯示。
 
 ## 技術架構
 

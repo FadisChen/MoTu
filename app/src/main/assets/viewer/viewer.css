@@ -149,8 +149,8 @@ tr:last-child td { border-bottom: 0; }
 .diagram-error code { background: transparent; color: inherit; display: block; margin-top: 6px; white-space: pre-wrap; }
 
 .zoom-modal {
-  background: rgba(5, 8, 7, .95);
-  color: #eef3f0;
+  background: var(--app-surface);
+  color: var(--app-ink);
   display: none;
   flex-direction: column;
   inset: 0;
@@ -159,28 +159,28 @@ tr:last-child td { border-bottom: 0; }
 }
 .zoom-modal.is-open { display: flex; }
 .zoom-topbar { align-items: center; display: flex; justify-content: space-between; padding: 16px 14px 8px; }
-.zoom-title { color: #b7c4bf; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; }
+.zoom-title { color: var(--app-muted); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12.5px; }
 .icon-button {
   background: transparent;
   border: 0;
   border-radius: 50%;
-  color: #eef3f0;
+  color: var(--app-ink);
   cursor: pointer;
   font-size: 28px;
   height: 38px;
   line-height: 1;
   width: 38px;
 }
-.icon-button:hover, .zoom-toolbar button:hover { background: rgba(255,255,255,.14); }
+.icon-button:hover, .zoom-toolbar button:hover { background: var(--app-card); }
 .zoom-stage { cursor: grab; flex: 1; overflow: hidden; position: relative; touch-action: none; }
 .zoom-stage.is-dragging { cursor: grabbing; }
-.zoom-canvas { left: 50%; position: absolute; top: 50%; transform-origin: 0 0; width: min(88vw, 520px); }
+.zoom-canvas { background: var(--app-surface); left: 50%; position: absolute; top: 50%; transform-origin: 0 0; width: min(88vw, 520px); }
 .zoom-canvas svg { display: block; height: auto; width: 100%; }
 .zoom-hint {
-  background: rgba(255,255,255,.12);
+  background: var(--app-card);
   border-radius: 999px;
   bottom: 78px;
-  color: #eef3f0;
+  color: var(--app-ink);
   font-size: 11.5px;
   left: 50%;
   padding: 8px 14px;
@@ -193,16 +193,16 @@ tr:last-child td { border-bottom: 0; }
 .zoom-hint.is-hidden { opacity: 0; }
 .zoom-toolbar { align-items: center; display: flex; gap: 8px; justify-content: center; padding: 10px 0 16px; }
 .zoom-toolbar button {
-  background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.18);
+  background: var(--app-card);
+  border: 1px solid var(--app-border);
   border-radius: 50%;
-  color: #eef3f0;
+  color: var(--app-ink);
   cursor: pointer;
   font-size: 22px;
   height: 40px;
   line-height: 1;
   width: 40px;
 }
-.zoom-pct { color: #b7c4bf; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; text-align: center; width: 48px; }
+.zoom-pct { color: var(--app-muted); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11.5px; text-align: center; width: 48px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .001ms !important; } }

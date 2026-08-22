@@ -17,8 +17,12 @@ class FileRepository(
         val result = reader.read(request)
         if (result is OpenFileResult.Success) {
             recentFilesRepository.save(result.document)
-        } else if (request.source == OpenSource.RECENT) {
-            recentFilesRepository.markUnavailable(request.uri.toString())
+        } else if (request.source == OpenSource.RECENT && result is OpenFileResult.Failure) {
+            if (result.reason == OpenFailureReason.NotFound) {
+                recentFilesRepository.delete(request.uri.toString())
+            } else {
+                recentFilesRepository.markUnavailable(request.uri.toString())
+            }
         }
         return result
     }
