@@ -57,6 +57,7 @@ fun ErrorScreen(
         renderFailure -> "Markdown 或 Mermaid 內容無法完成離線渲染，請修正內容後再試一次。"
         error.reason == OpenFailureReason.UnsupportedExtension -> "墨圖目前只支援 .md 與 .markdown 檔案。"
         error.reason == OpenFailureReason.InvalidUtf8 -> "檔案不是有效的 UTF-8 編碼，請轉換編碼後再試一次。"
+        error.reason == OpenFailureReason.TooLarge -> "檔案超過 5 MB，墨圖無法開啟。請縮小檔案後再試一次。"
         error.reason == OpenFailureReason.PermissionDenied ||
             error.reason == OpenFailureReason.NotFound -> "檔案可能已被移動、刪除，或目前沒有存取權限。請確認檔案仍存在後再試一次。"
         else -> "讀取檔案時發生錯誤，請確認檔案仍可存取後再試一次。"

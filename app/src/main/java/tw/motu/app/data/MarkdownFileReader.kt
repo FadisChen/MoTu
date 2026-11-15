@@ -7,11 +7,18 @@ import android.provider.OpenableColumns
 import android.content.Intent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.FileNotFoundException
+import java.io.IOException
+import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
+
+const val MAX_MARKDOWN_BYTES = 5 * 1024 * 1024
+
+private class FileTooLargeException : IOException()
 
 class MarkdownFileReader(
     private val context: Context,
@@ -28,7 +35,7 @@ class MarkdownFileReader(
         }
 
         val bytes = try {
-            resolver.openInputStream(request.uri)?.use { it.readBytes() }
+            resolver.openInputStream(request.uri)?.use { it.readAtMost(MAX_MARKDOWN_BYTES) }
                 ?: return@withContext OpenFileResult.Failure(
                     OpenFailureReason.NotFound,
                     displayName,
@@ -41,6 +48,11 @@ class MarkdownFileReader(
         } catch (_: FileNotFoundException) {
             return@withContext OpenFileResult.Failure(
                 OpenFailureReason.NotFound,
+                displayName,
+            )
+        } catch (_: FileTooLargeException) {
+            return@withContext OpenFileResult.Failure(
+                OpenFailureReason.TooLarge,
                 displayName,
             )
         } catch (_: Exception) {
@@ -74,6 +86,20 @@ class MarkdownFileReader(
                 persistedAccess = hasPersistedReadPermission(request.uri),
             ),
         )
+    }
+
+    private fun InputStream.readAtMost(limit: Int): ByteArray {
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0
+        while (true) {
+            val read = read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > limit) throw FileTooLargeException()
+            output.write(buffer, 0, read)
+        }
+        return output.toByteArray()
     }
 
     private fun queryDisplayName(uri: Uri): String? {

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import tw.motu.app.data.FileRepository
 import tw.motu.app.data.IncomingFileRequest
@@ -60,6 +61,8 @@ class MainViewModel(
     private val _zoomOpen = MutableStateFlow(false)
     val zoomOpen: StateFlow<Boolean> = _zoomOpen.asStateFlow()
 
+    private var openJob: Job? = null
+
     init {
         savedStateHandle.get<String>(KEY_URI)?.let { uriString ->
             open(
@@ -72,7 +75,8 @@ class MainViewModel(
     }
 
     fun open(request: IncomingFileRequest) {
-        viewModelScope.launch {
+        openJob?.cancel()
+        openJob = viewModelScope.launch {
             _isOpening.value = true
             val result = try {
                 fileRepository.open(request)

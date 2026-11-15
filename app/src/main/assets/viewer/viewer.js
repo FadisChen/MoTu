@@ -13,9 +13,11 @@
   var diagramCounter = 0;
   var diagramZoomEnabled = true;
   var rendering = false;
+  var renderPending = false, pendingPreserveScroll = false;
+  var mermaidLoading = null;
   var scale = 1, panX = 0, panY = 0;
   var MIN_SCALE = 1, MAX_SCALE = 4;
-  var dragging = false, lastX = 0, lastY = 0, pinch = null;
+  var pointers = {}, pinch = null;
 
   var md = window.markdownit({
     html: false,
@@ -63,6 +65,26 @@
     zoomPct.textContent = Math.round(scale * 100) + "%";
   }
 
+  // The canvas is laid out at left/top 50% and transformed with
+  // translate(-50%, -50%) translate(pan) scale(s) around transform-origin 0 0, so its on-screen
+  // origin is canvas.getBoundingClientRect().left/top and a canvas point q lands at origin + s*q.
+  // Keeping the point under (anchorX, anchorY) fixed while s -> s' therefore moves the origin by
+  // (anchor - origin) * (1 - s'/s), which is added to the pan.
+  function zoomAt(nextScale, anchorX, anchorY) {
+    nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, +nextScale.toFixed(2)));
+    var ratio = nextScale / scale;
+    var rect = canvas.getBoundingClientRect();
+    panX += (anchorX - rect.left) * (1 - ratio);
+    panY += (anchorY - rect.top) * (1 - ratio);
+    scale = nextScale;
+    applyTransform();
+  }
+
+  function zoomAtStageCenter(nextScale) {
+    var rect = stage.getBoundingClientRect();
+    zoomAt(nextScale, rect.left + stage.clientWidth / 2, rect.top + stage.clientHeight / 2);
+  }
+
   function resetView() {
     scale = 1; panX = 0; panY = 0; applyTransform();
   }
@@ -92,6 +114,8 @@
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     canvas.innerHTML = "";
+    pointers = {};
+    stage.classList.remove("is-dragging");
     reportZoomState(false);
     return true;
   }
@@ -111,56 +135,111 @@
     });
   }
 
+  function loadMermaid() {
+    if (window.mermaid) return Promise.resolve(window.mermaid);
+    if (!mermaidLoading) {
+      mermaidLoading = new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = "lib/mermaid.min.js";
+        script.onload = function () {
+          try {
+            if (!window.mermaid) throw new Error("Mermaid renderer is unavailable");
+            window.mermaid.initialize({
+              startOnLoad: false,
+              securityLevel: "strict",
+              theme: "base",
+              fontFamily: "Noto Sans TC, sans-serif",
+              themeVariables: {
+                primaryColor: "#ffffff",
+                primaryTextColor: "#1b2321",
+                primaryBorderColor: "#1b2321",
+                lineColor: "#12897a",
+                secondaryColor: "#f5f3ea",
+                tertiaryColor: "#fbfaf6",
+                fontSize: "14px"
+              }
+            });
+            resolve(window.mermaid);
+          } catch (error) {
+            reject(error);
+          }
+        };
+        script.onerror = function () {
+          script.remove();
+          reject(new Error("Mermaid renderer is unavailable"));
+        };
+        document.head.appendChild(script);
+      });
+      mermaidLoading.catch(function () { mermaidLoading = null; });
+    }
+    return mermaidLoading;
+  }
+
   async function renderDiagrams() {
-    if (!window.mermaid) throw new Error("Mermaid renderer is unavailable");
-    window.mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: "strict",
-      theme: "base",
-      fontFamily: "Noto Sans TC, sans-serif",
-      themeVariables: {
-        primaryColor: "#ffffff",
-        primaryTextColor: "#1b2321",
-        primaryBorderColor: "#1b2321",
-        lineColor: "#12897a",
-        secondaryColor: "#f5f3ea",
-        tertiaryColor: "#fbfaf6",
-        fontSize: "14px"
-      }
-    });
     var errorCount = 0;
     var mounts = document.querySelectorAll("[data-diagram-mount]");
-    for (var i = 0; i < mounts.length; i += 1) {
-      var mount = mounts[i];
-      var id = mount.getAttribute("data-diagram-mount");
+    if (mounts.length) {
+      var mermaid = null;
       try {
-        var rendered = await window.mermaid.render(id, diagramSources[id] || "");
-        mount.innerHTML = rendered.svg;
-        if (rendered.bindFunctions) rendered.bindFunctions(mount);
+        mermaid = await loadMermaid();
       } catch (error) {
-        errorCount += 1;
-        mount.innerHTML = '<div class="diagram-error">圖表語法無法解析<code>' + escapeHtml(diagramSources[id] || "") + '</code></div>';
+        mermaid = null;
+      }
+      for (var i = 0; i < mounts.length; i += 1) {
+        var mount = mounts[i];
+        var id = mount.getAttribute("data-diagram-mount");
+        try {
+          if (!mermaid) {
+            errorCount += 1;
+            mount.innerHTML = '<div class="diagram-error">圖表元件無法載入<code>' + escapeHtml(diagramSources[id] || "") + '</code></div>';
+            continue;
+          }
+          var rendered = await mermaid.render(id, diagramSources[id] || "");
+          mount.innerHTML = rendered.svg;
+          if (rendered.bindFunctions) rendered.bindFunctions(mount);
+        } catch (error) {
+          errorCount += 1;
+          mount.innerHTML = '<div class="diagram-error">圖表語法無法解析<code>' + escapeHtml(diagramSources[id] || "") + '</code></div>';
+        }
       }
     }
     wireFrames();
-    if (window.NativeBridge && typeof window.NativeBridge.onRenderFinished === "function") {
-      window.NativeBridge.onRenderFinished(errorCount);
-    }
+    return errorCount;
   }
 
-  async function renderDocument() {
-    if (rendering) return;
-    rendering = true;
+  async function renderPass(preserveScroll) {
+    var scrollY = preserveScroll ? window.scrollY : 0;
     try {
       markdown = window.NativeBridge.getMarkdownContent();
       diagramSources = {};
       content.innerHTML = md.render(markdown || "");
-      await renderDiagrams();
+      var errorCount = await renderDiagrams();
+      window.scrollTo(0, scrollY);
+      if (window.NativeBridge && typeof window.NativeBridge.onRenderFinished === "function") {
+        window.NativeBridge.onRenderFinished(errorCount);
+      }
     } catch (error) {
       content.innerHTML = '<div class="diagram-error">文件渲染失敗</div>';
       if (window.NativeBridge && typeof window.NativeBridge.onFatalRenderError === "function") {
         window.NativeBridge.onFatalRenderError(String(error && error.message || error));
       }
+    }
+  }
+
+  async function renderDocument(preserveScroll) {
+    if (rendering) {
+      renderPending = true;
+      pendingPreserveScroll = preserveScroll === true;
+      return;
+    }
+    rendering = true;
+    try {
+      var preserve = preserveScroll === true;
+      do {
+        renderPending = false;
+        await renderPass(preserve);
+        preserve = pendingPreserveScroll;
+      } while (renderPending);
     } finally {
       rendering = false;
     }
@@ -176,27 +255,33 @@
   }
 
   stage.addEventListener("pointerdown", function (event) {
-    dragging = true;
-    lastX = event.clientX; lastY = event.clientY;
+    pointers[event.pointerId] = { x: event.clientX, y: event.clientY };
     stage.classList.add("is-dragging");
     stage.setPointerCapture(event.pointerId);
     hideHint();
   });
   stage.addEventListener("pointermove", function (event) {
-    if (!dragging) return;
-    panX += event.clientX - lastX;
-    panY += event.clientY - lastY;
-    lastX = event.clientX; lastY = event.clientY;
-    applyTransform();
+    var pointer = pointers[event.pointerId];
+    if (!pointer) return;
+    // Pan only for a single pointer; with two or more it is a pinch, not a drag.
+    if (Object.keys(pointers).length === 1) {
+      panX += event.clientX - pointer.x;
+      panY += event.clientY - pointer.y;
+      applyTransform();
+    }
+    pointer.x = event.clientX; pointer.y = event.clientY;
   });
-  function endDrag() { dragging = false; stage.classList.remove("is-dragging"); }
+  function endDrag(event) {
+    delete pointers[event.pointerId];
+    if (!Object.keys(pointers).length) stage.classList.remove("is-dragging");
+  }
   stage.addEventListener("pointerup", endDrag);
   stage.addEventListener("pointercancel", endDrag);
   stage.addEventListener("pointerleave", endDrag);
   stage.addEventListener("wheel", function (event) {
     event.preventDefault();
-    scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, +(scale + (event.deltaY > 0 ? -.15 : .15)).toFixed(2)));
-    applyTransform(); hideHint();
+    zoomAt(scale + (event.deltaY > 0 ? -.15 : .15), event.clientX, event.clientY);
+    hideHint();
   }, { passive: false });
   stage.addEventListener("touchstart", function (event) {
     if (event.touches.length === 2) {
@@ -207,8 +292,11 @@
   stage.addEventListener("touchmove", function (event) {
     if (event.touches.length === 2 && pinch) {
       event.preventDefault();
-      scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, +(pinch.scale * touchDistance(event.touches) / pinch.dist).toFixed(2)));
-      applyTransform();
+      zoomAt(
+        pinch.scale * touchDistance(event.touches) / pinch.dist,
+        (event.touches[0].clientX + event.touches[1].clientX) / 2,
+        (event.touches[0].clientY + event.touches[1].clientY) / 2
+      );
     }
   }, { passive: false });
   stage.addEventListener("touchend", function (event) {
@@ -222,10 +310,10 @@
 
   document.getElementById("zoom-close").addEventListener("click", closeZoom);
   document.getElementById("zoom-in").addEventListener("click", function () {
-    scale = Math.min(MAX_SCALE, +(scale + .4).toFixed(2)); applyTransform(); hideHint();
+    zoomAtStageCenter(scale + .4); hideHint();
   });
   document.getElementById("zoom-out").addEventListener("click", function () {
-    scale = Math.max(MIN_SCALE, +(scale - .4).toFixed(2)); applyTransform(); hideHint();
+    zoomAtStageCenter(scale - .4); hideHint();
   });
   document.getElementById("zoom-reset").addEventListener("click", resetView);
   document.addEventListener("keydown", function (event) {

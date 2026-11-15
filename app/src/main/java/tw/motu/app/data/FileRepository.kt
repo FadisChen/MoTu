@@ -20,7 +20,9 @@ class FileRepository(
         } else if (request.source == OpenSource.RECENT && result is OpenFileResult.Failure) {
             if (result.reason == OpenFailureReason.NotFound) {
                 recentFilesRepository.delete(request.uri.toString())
-            } else {
+            } else if (result.reason == OpenFailureReason.PermissionDenied ||
+                result.reason == OpenFailureReason.IoError
+            ) {
                 recentFilesRepository.markUnavailable(request.uri.toString())
             }
         }

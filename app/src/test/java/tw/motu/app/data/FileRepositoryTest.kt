@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import java.io.FileNotFoundException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -42,6 +43,11 @@ class FileRepositoryTest {
     @Test
     fun removesRecentFileWhenProviderReportsNotFound() = runBlocking {
         val uri = Uri.parse("content://motu.test/docs/missing.md")
+        // Robolectric hands out a stream that throws UnsupportedOperationException for unregistered
+        // URIs; a real provider reports a missing document with FileNotFoundException.
+        Shadows.shadowOf(context.contentResolver).registerInputStreamSupplier(uri) {
+            throw FileNotFoundException("missing")
+        }
         database.recentFilesDao().upsert(
             RecentFileEntity(uri.toString(), "missing.md", null, "preview", 1L, false),
         )

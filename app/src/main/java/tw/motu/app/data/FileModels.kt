@@ -29,6 +29,7 @@ enum class OpenFailureReason {
     PermissionDenied,
     NotFound,
     InvalidUtf8,
+    TooLarge,
     IoError,
 }
 

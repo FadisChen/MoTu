@@ -38,6 +38,7 @@ import tw.motu.app.ui.theme.MoTuMuted
 
 @Composable
 fun ViewerScreen(
+    webViewHolder: ViewerWebViewHolder,
     document: MarkdownDocument?,
     settings: ReaderSettings,
     isOpening: Boolean,
@@ -45,14 +46,11 @@ fun ViewerScreen(
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     onSettings: () -> Unit,
-    onZoomStateChanged: (Boolean) -> Unit,
-    onFatalRenderError: (String) -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    var controller by remember { mutableStateOf<MarkdownWebViewController?>(null) }
 
     if (zoomOpen) {
-        BackHandler { controller?.closeZoom() }
+        BackHandler { webViewHolder.closeZoom() }
     }
 
     Scaffold(
@@ -114,11 +112,9 @@ fun ViewerScreen(
             val currentDocument = document
             if (currentDocument != null) {
                 MarkdownWebView(
+                    holder = webViewHolder,
                     document = currentDocument,
                     settings = settings,
-                    onControllerReady = { controller = it },
-                    onZoomStateChanged = onZoomStateChanged,
-                    onFatalRenderError = onFatalRenderError,
                 )
             } else {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))

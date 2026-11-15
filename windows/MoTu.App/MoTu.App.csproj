@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>MoTu.App</RootNamespace>
+    <ApplicationIcon>Assets\motu.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3595.46" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MoTu.Core\MoTu.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 與 Android 共用同一份 viewer 資產：以連結方式引用，輸出到 viewer\，不複製進 repo。 -->
+    <Content Include="..\..\app\src\main\assets\viewer\**\*" Link="viewer\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Windows 專屬的橋接與樣式覆寫，由 App 在 WebView2 建立後注入。 -->
+    <Content Include="ViewerHost\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 頁面會向虛擬主機要 /favicon.ico；提供一個避免主頁載入時出現 404 的 console 錯誤。 -->
+    <None Update="Assets\motu.ico" Link="viewer\favicon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 主視窗標題列／Alt+Tab 圖示。 -->
+    <Resource Include="Assets\motu.ico" />
+  </ItemGroup>
+
+</Project>

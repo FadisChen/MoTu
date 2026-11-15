@@ -14,3 +14,7 @@
 .cxx
 local.properties
 .kotlin
+
+# Windows 版建置輸出
+windows/**/bin/
+windows/**/obj/

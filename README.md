@@ -15,10 +15,11 @@
 - 最近開啟文件：Room 儲存最近 20 筆，成功讀取後才建立紀錄。
 - 檔案輸入：支援 SAF `OpenDocument`、`ACTION_VIEW`、`ACTION_SEND` 的 `EXTRA_STREAM`，以及單筆 `ClipData` fallback。
 - 安全檔案驗證：不信任 Intent MIME，會重新查詢實際檔名，只接受不分大小寫的 `.md`／`.markdown`。
-- 文字處理：嚴格 UTF-8 解碼、移除 BOM，區分副檔名、權限、檔案不存在、編碼與 I/O 錯誤。
-- 離線渲染：APK 內建 markdown-it 14.3.0 與 Mermaid 11.16.0，不使用 CDN 或執行期網路。
-- Mermaid 圖表：支援點擊放大、1x–4x 按鈕縮放、拖曳、滾輪、雙指 pinch、重置與系統返回關閉。
+- 文字處理：嚴格 UTF-8 解碼、移除 BOM，檔案上限 5 MB（以有上限的方式讀取，超過即中止），區分副檔名、權限、檔案不存在、編碼、檔案過大與 I/O 錯誤。
+- 離線渲染：APK 內建 markdown-it 14.3.0 與 Mermaid 11.16.0，不使用 CDN 或執行期網路。Mermaid 只在文件含圖表時才載入，純文字文件不會載入它。
+- Mermaid 圖表：支援點擊放大、1x–4x 按鈕縮放（以畫面中心為錨點）、拖曳、滾輪縮放（以游標為錨點）、雙指 pinch、重置與系統返回關閉。
 - 閱讀設定：內文比例 `85%`／`100%`／`115%`／`130%`，以及圖表點擊放大開關。
+- 重新整理同一份文件時保留捲動位置；進入設定再返回時沿用同一個 WebView，不重新載入頁面。
 - 外部連結：HTTP、HTTPS、mailto 交給外部應用程式，其他 scheme 阻擋。
 
 ## Icon
@@ -88,6 +89,8 @@ Debug APK 輸出於：
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
+Release 變體啟用 R8 縮減與資源縮減（規則見 `app/src/main/keepRules/rules.keep`），`.\gradlew.bat :app:assembleRelease` 輸出未簽章的 `app/build/outputs/apk/release/app-release-unsigned.apk`。
+
 ## 測試與驗證
 
 JVM／Robolectric 測試涵蓋 Intent 解析、副檔名、UTF-8／BOM、預覽、Room 最近檔案裁切與 DataStore 設定：
@@ -105,12 +108,6 @@ JVM／Robolectric 測試涵蓋 Intent 解析、副檔名、UTF-8／BOM、預覽�
     :app:lintDebug
 ```
 
-有 Android 模擬器或實機時，再執行：
-
-```powershell
-.\gradlew.bat :app:connectedDebugAndroidTest
-```
-
 實機驗收可確認：
 
 1. 從 SAF、檔案管理器與分享表單開啟 `.md`。
@@ -126,3 +123,28 @@ JVM／Robolectric 測試涵蓋 Intent 解析、副檔名、UTF-8／BOM、預覽�
 - 外部 URI 會嘗試保存讀取權限；若無法保存，仍允許當次閱讀並在最近檔案標示可能失效。
 - 本版不包含深色主題、多語系、相對／遠端圖片、渲染快取、`SEND_MULTIPLE`、複製圖表、發布簽章或商店上架。
 - `docs/android-implementation-plan.md` 與 `docs/motu-prototype.html` 是參考文件，實作不修改它們。
+
+## Windows 桌面版
+
+`windows/` 內是墨圖的 Windows 桌面版（WPF + WebView2），功能與 Android 版對等：最近開啟、嚴格 UTF-8 讀檔、Markdown／Mermaid 離線渲染、圖表點擊放大、內文比例與圖表放大設定。渲染層直接連結使用 `app/src/main/assets/viewer/`，不複製資產；Windows 專屬的橋接與樣式覆寫在 `windows/MoTu.App/ViewerHost/shim.js`。
+
+```text
+windows/
+  MoTu.sln
+  MoTu.Core/        讀檔、最近清單、設定、FileOpener（net10.0，無 UI 相依）
+  MoTu.Core.Tests/  xUnit 測試
+  MoTu.App/         WPF 視窗與 WebView2（net10.0-windows）
+```
+
+需求：Windows 10/11、.NET SDK 10、Microsoft Edge WebView2 Runtime。
+
+```powershell
+dotnet build windows\MoTu.sln -c Release
+dotnet test windows\MoTu.sln
+windows\MoTu.App\bin\Release\net10.0-windows\MoTu.App.exe [檔案路徑]
+```
+
+- 開檔方式：Ctrl+O、拖放檔案到視窗、命令列第一個參數、首頁最近清單；F5 重新整理目前文件，Esc 關閉圖表放大。
+- 資料位置：`%LOCALAPPDATA%\MoTu\recent.json`、`settings.json`，WebView2 使用者資料在 `%LOCALAPPDATA%\MoTu\WebView2`。
+- 外部連結（http／https／mailto）交給系統預設程式；App 本身不發出任何網路請求。
+- 本版不含單一執行個體、檔案關聯、安裝程式與檔案變更自動監看。
