@@ -64,6 +64,27 @@ public sealed partial class MarkdownFileReader
                 || value.EndsWith(".markdown", StringComparison.OrdinalIgnoreCase));
     }
 
+    public static string? ResolveRelativeMarkdownLink(string documentFullPath, string href)
+    {
+        var suffix = href.IndexOfAny(['?', '#']);
+        var path = Uri.UnescapeDataString(suffix < 0 ? href : href[..suffix]).Replace('\\', '/');
+        if (Path.IsPathRooted(path) || path.IndexOfAny([':', '*', '?']) >= 0
+            || path.IndexOfAny(Path.GetInvalidPathChars()) >= 0
+            || !IsSupportedMarkdownName(Path.GetFileName(path)))
+        {
+            return null;
+        }
+
+        try
+        {
+            return Path.GetFullPath(path, Path.GetDirectoryName(documentFullPath)!);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return null;
+        }
+    }
+
     public static string CreatePreview(string markdown)
     {
         var lines = LineBreak().Split(markdown)

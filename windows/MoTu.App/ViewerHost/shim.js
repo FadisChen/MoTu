@@ -34,6 +34,18 @@
     }
   };
 
+  document.addEventListener("click", function (event) {
+    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    var link = event.target.closest("#content a[href]");
+    if (!link) return;
+
+    // 保留原始相對路徑，避免瀏覽器以內建閱讀器的網址解析。
+    var href = link.getAttribute("href");
+    if (!href || /^(?:[#/\\]|[a-z][a-z0-9+.-]*:)/i.test(href)) return;
+    event.preventDefault();
+    post({ type: "documentLink", href: href, renderVersion: window.__motuRenderVersion });
+  });
+
   // 瀏覽器快捷鍵關閉後，焦點在頁面內時由這裡轉交給 WPF。
   document.addEventListener("keydown", function (event) {
     if (event.key === "F5") {

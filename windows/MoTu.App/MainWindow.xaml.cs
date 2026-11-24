@@ -18,12 +18,20 @@ public partial class MainWindow : Window
         Error,
     }
 
+    private enum DocumentNavigation
+    {
+        New,
+        Link,
+        Refresh,
+    }
+
     private readonly string? _startupPath;
     private readonly RecentFilesStore _recentFiles;
     private readonly SettingsStore _settingsStore;
     private readonly FileOpener _opener;
     private readonly ViewerHost _viewer;
     private readonly RadioButton[] _scaleButtons;
+    private readonly Stack<MarkdownDocument> _documentHistory = new();
 
     private ReaderSettings _settings;
     private MarkdownDocument? _document;
@@ -52,6 +60,13 @@ public partial class MainWindow : Window
         // 不在 WebView2 的事件處理常式內直接開模態對話框，延後到訊息處理完再執行。
         _viewer.Command += name => Dispatcher.BeginInvoke(() => OnViewerCommand(name));
         _viewer.FileDropped += path => _ = OpenPathAsync(path, OpenSource.Direct);
+        _viewer.DocumentLinkRequested += path =>
+        {
+            if (_screen == Screen.Viewer)
+            {
+                _ = OpenPathAsync(path, OpenSource.Direct, DocumentNavigation.Link);
+            }
+        };
         _viewer.ApplySettings(_settings);
 
         _scaleButtons = [Scale85, Scale100, Scale115, Scale130];
@@ -87,9 +102,10 @@ public partial class MainWindow : Window
 
     // ---- 開檔 ----
 
-    private async Task OpenPathAsync(string path, OpenSource source)
+    private async Task OpenPathAsync(string path, OpenSource source, DocumentNavigation navigation = DocumentNavigation.New)
     {
         var sequence = ++_openSequence;
+        var previous = _document;
         OpenFileResult result;
         try
         {
@@ -105,21 +121,36 @@ public partial class MainWindow : Window
             return; // 已有較新的開檔要求。
         }
 
+        if (navigation == DocumentNavigation.New)
+        {
+            _documentHistory.Clear();
+        }
+        else if (navigation == DocumentNavigation.Link && previous is not null
+                 && (result is not OpenFileResult.Success linked
+                     || !string.Equals(previous.FullPath, linked.Document.FullPath, StringComparison.OrdinalIgnoreCase)))
+        {
+            _documentHistory.Push(previous);
+        }
+
+        RefreshRecentList();
         switch (result)
         {
             case OpenFileResult.Success success:
-                _document = success.Document;
-                OutlineRootText.Text = success.Document.DisplayName;
-                _viewer.Show(success.Document);
-                RefreshRecentList();
-                Navigate(Screen.Viewer);
+                ShowDocument(success.Document);
                 break;
             case OpenFileResult.Failure failure:
                 _document = null;
-                RefreshRecentList();
                 ShowError(failure.Reason, failure.DisplayName, null);
                 break;
         }
+    }
+
+    private void ShowDocument(MarkdownDocument document)
+    {
+        _document = document;
+        OutlineRootText.Text = document.DisplayName;
+        _viewer.Show(document);
+        Navigate(Screen.Viewer);
     }
 
     private bool _dialogOpen;
@@ -154,7 +185,7 @@ public partial class MainWindow : Window
     {
         if (_screen == Screen.Viewer && _document is not null)
         {
-            _ = OpenPathAsync(_document.FullPath, OpenSource.Recent);
+            _ = OpenPathAsync(_document.FullPath, OpenSource.Recent, DocumentNavigation.Refresh);
         }
     }
 
@@ -175,6 +206,12 @@ public partial class MainWindow : Window
 
     private void Navigate(Screen screen)
     {
+        if (screen == Screen.Home)
+        {
+            _openSequence++;
+            _documentHistory.Clear();
+        }
+
         _screen = screen;
         HomeView.Visibility = VisibleIf(screen == Screen.Home);
         ViewerView.Visibility = VisibleIf(screen == Screen.Viewer);
@@ -289,6 +326,10 @@ public partial class MainWindow : Window
                 break;
             case Screen.Settings:
                 Navigate(_screenBeforeSettings == Screen.Viewer && _document is not null ? Screen.Viewer : Screen.Home);
+                break;
+            case Screen.Viewer or Screen.Error when _documentHistory.TryPop(out var previous):
+                _openSequence++;
+                ShowDocument(previous);
                 break;
             default:
                 Navigate(Screen.Home);

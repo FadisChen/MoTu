@@ -17,6 +17,7 @@ internal sealed class ViewerHost(WebView2 webView)
 {
     private const string Host = "appassets.motu.local";
     private const string TrustedOrigin = "https://" + Host + "/";
+    private const string ViewerPage = TrustedOrigin + "viewer.html";
 
     private CoreWebView2? _core;
     private bool _pageReady;
@@ -24,12 +25,14 @@ internal sealed class ViewerHost(WebView2 webView)
     private ReaderSettings _settings = new();
     private MarkdownDocument? _pending;
     private string? _renderedPath;
+    private int _renderVersion;
 
     public event Action<IReadOnlyList<Heading>>? HeadingsChanged;
     public event Action<bool>? ZoomStateChanged;
     public event Action<string>? FatalError;
     public event Action<string>? Command;
     public event Action<string>? FileDropped;
+    public event Action<string>? DocumentLinkRequested;
 
     public async Task InitializeAsync()
     {
@@ -69,7 +72,7 @@ internal sealed class ViewerHost(WebView2 webView)
         core.NavigationCompleted += OnNavigationCompleted;
         core.WebMessageReceived += OnWebMessageReceived;
 
-        core.Navigate(TrustedOrigin + "viewer.html");
+        core.Navigate(ViewerPage);
     }
 
     /// <summary>渲染文件；頁面尚未載入完成或上一份還在渲染時先排隊，只保留最新一份。</summary>
@@ -119,8 +122,9 @@ internal sealed class ViewerHost(WebView2 webView)
         var literal = JsonSerializer.Serialize(document.Markdown);
         var newDocument = !string.Equals(_renderedPath, document.FullPath, StringComparison.OrdinalIgnoreCase);
         _renderedPath = document.FullPath;
+        _renderVersion++;
         _ = Execute(
-            $"window.__motuMarkdown = {literal}; window.MoTu.closeZoom(); " +
+            $"window.__motuMarkdown = {literal}; window.__motuRenderVersion = {_renderVersion}; window.MoTu.closeZoom(); " +
             (newDocument ? "window.scrollTo(0, 0); " : string.Empty) +
             $"window.MoTu.renderDocument({(newDocument ? "false" : "true")});"); // 參數：重新整理同一份文件時保留捲動位置
     }
@@ -157,7 +161,7 @@ internal sealed class ViewerHost(WebView2 webView)
 
     private void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
     {
-        if (!e.Source.StartsWith(TrustedOrigin, StringComparison.OrdinalIgnoreCase))
+        if (!IsViewerPage(e.Source))
         {
             return;
         }
@@ -200,12 +204,29 @@ internal sealed class ViewerHost(WebView2 webView)
             case "command":
                 Command?.Invoke(root.GetProperty("name").GetString() ?? string.Empty);
                 break;
+            case "documentLink":
+                if (_renderedPath is { } sourcePath
+                    && root.TryGetProperty("renderVersion", out var version)
+                    && version.ValueKind == JsonValueKind.Number
+                    && version.TryGetInt32(out var renderVersion) && renderVersion == _renderVersion
+                    && root.TryGetProperty("href", out var href) && href.ValueKind == JsonValueKind.String
+                    && href.GetString() is { } link
+                    && MarkdownFileReader.ResolveRelativeMarkdownLink(sourcePath, link) is { } targetPath)
+                {
+                    DocumentLinkRequested?.Invoke(targetPath);
+                }
+
+                break;
         }
     }
 
+    private static bool IsViewerPage(string url) =>
+        url.Equals(ViewerPage, StringComparison.OrdinalIgnoreCase)
+        || url.StartsWith(ViewerPage + "#", StringComparison.OrdinalIgnoreCase);
+
     private void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
     {
-        if (e.Uri.StartsWith(TrustedOrigin, StringComparison.OrdinalIgnoreCase))
+        if (IsViewerPage(e.Uri) && (!_pageReady || e.Uri.Contains('#')))
         {
             return;
         }
@@ -224,7 +245,8 @@ internal sealed class ViewerHost(WebView2 webView)
     private static void OpenExternal(string url)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
-            || uri.Scheme is not ("http" or "https" or "mailto"))
+            || uri.Scheme is not ("http" or "https" or "mailto")
+            || uri.Host.Equals(Host, StringComparison.OrdinalIgnoreCase))
         {
             return;
         }

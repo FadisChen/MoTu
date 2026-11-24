@@ -22,6 +22,42 @@ public class MarkdownFileReaderTests
         Assert.Equal(expected, MarkdownFileReader.IsSupportedMarkdownName(name));
     }
 
+    [Theory]
+    [InlineData("guide.md", "docs/guide.md")]
+    [InlineData("./guide.md", "docs/guide.md")]
+    [InlineData("../guide.md", "guide.md")]
+    [InlineData("nested/guide.md", "docs/nested/guide.md")]
+    [InlineData("nested%5Cguide.md", "docs/nested/guide.md")]
+    [InlineData("%E6%8C%87%E5%8D%97%20file.MARKDOWN?view=1#intro", "docs/指南 file.MARKDOWN")]
+    [InlineData("guide%23draft.md#intro", "docs/guide#draft.md")]
+    [InlineData("guide%2520draft.md", "docs/guide%20draft.md")]
+    public void ResolveRelativeMarkdownLink_UsesTheSourceDocumentsDirectory(string href, string expectedPath)
+    {
+        var sourcePath = Path.GetFullPath("docs/source.md");
+
+        Assert.Equal(Path.GetFullPath(expectedPath), MarkdownFileReader.ResolveRelativeMarkdownLink(sourcePath, href));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("#intro")]
+    [InlineData("viewer.html")]
+    [InlineData("guide.md/")]
+    [InlineData("/guide.md")]
+    [InlineData("//server/share/guide.md")]
+    [InlineData("%5C%5Cserver%5Cshare%5Cguide.md")]
+    [InlineData("C%3A/guide.md")]
+    [InlineData("guide.txt%3Ahidden.md")]
+    [InlineData("file:///C:/guide.md")]
+    [InlineData("https://example.com/guide.md")]
+    [InlineData("invalid%00.md")]
+    public void ResolveRelativeMarkdownLink_RejectsUnsupportedTargets(string href)
+    {
+        var sourcePath = Path.GetFullPath("docs/source.md");
+
+        Assert.Null(MarkdownFileReader.ResolveRelativeMarkdownLink(sourcePath, href));
+    }
+
     [Fact]
     public void Read_RemovesBomAndBuildsPreview()
     {
